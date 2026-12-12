@@ -1,6 +1,6 @@
 diff --git a/lib/module/views/SkiaView.web.js b/lib/module/views/SkiaView.web.js
---- a/lib/module/views/SkiaView.web.js	2026-10-31 14:31:28
-+++ b/lib/module/views/SkiaView.web.js	2026-10-31 14:31:28
+--- a/lib/module/views/SkiaView.web.js
++++ b/lib/module/views/SkiaView.web.js
 @@ -260,8 +260,12 @@
      };
    }, [setPicture, getContext, getSize, redraw, makeImageSnapshot, measure, measureInWindow, nativeId]);
@@ -16,8 +16,8 @@ diff --git a/lib/module/views/SkiaView.web.js b/lib/module/views/SkiaView.web.js
      queueRef.current = [];
      shownRef.current.forEach(recording => recording.release());
 diff --git a/src/views/SkiaView.web.tsx b/src/views/SkiaView.web.tsx
---- a/src/views/SkiaView.web.tsx	2026-10-31 14:31:28
-+++ b/src/views/SkiaView.web.tsx	2026-10-31 14:31:28
+--- a/src/views/SkiaView.web.tsx
++++ b/src/views/SkiaView.web.tsx
 @@ -370,9 +370,13 @@
      nativeId,
    ]);

@@ -14,7 +14,7 @@
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test '**/*.test.ts'"
+    "test": "node --test --test-concurrency=2 '**/*.test.ts'"
   },
   "dependencies": {
     "zod": "catalog:",
@@ -24,7 +24,7 @@
     "@acme/core": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
-    "@pmndrs/klipp": "0.14.0",
+    "@pmndrs/klipp": "0.19.0",
     "@tanstack/react-query": "catalog:",
     "date-fns": "catalog:",
     "expo-apple-authentication": "catalog:",

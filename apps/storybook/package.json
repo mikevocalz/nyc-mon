@@ -1,5 +1,5 @@
 {
-  "name": "storybook",
+  "name": "@acme/storybook",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -22,23 +22,23 @@
   "devDependencies": {
     "@acme/config": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
-    "@storybook/addon-vitest": "10.6.2",
+    "@storybook/addon-vitest": "11.0.5",
     "@storybook/react-vite": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "@vitest/browser-playwright": "^5.0.5",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
     "expo": "catalog:",
-    "playwright": "^1.64.1",
+    "playwright": "1.66.0",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-react-native-web": "catalog:",
-    "vitest": "^5.0.5"
+    "vitest": "5.1.2"
   }
 }

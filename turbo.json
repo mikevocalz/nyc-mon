@@ -49,7 +49,7 @@
         "SITE_PREVIEW_SECRET"
       ]
     },
-    "storybook#build": {
+    "@acme/storybook#build": {
       "dependsOn": [
         "^build"
       ],

@@ -42,15 +42,15 @@
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
-    "playwright": "1.64.1",
+    "playwright": "1.66.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native-web": "catalog:",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-singlefile": "2.3.3",
+    "vite-plugin-singlefile": "2.3.4",
     "vitest": "catalog:",
     "zustand": "catalog:"
   }
