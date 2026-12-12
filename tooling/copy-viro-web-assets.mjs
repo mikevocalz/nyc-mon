@@ -1,4 +1,4 @@
-import { access, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -6,8 +6,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
-// pnpm 12 is strict: the root package cannot resolve a dependency that belongs
-// to apps/web. Resolve from the actual workspace that declares the renderer.
+// Resolve from the actual workspace that declares the renderer.
 const webRequire = createRequire(join(root, 'apps/web/package.json'));
 
 let rendererRoot;
@@ -18,49 +17,30 @@ try {
 }
 
 /**
- * Viro Web Renderer 1.0.0 supports explicit assetBaseUrl/slamBaseUrl, but its
- * unused fallbacks are static new URL("../wasm|slam/", import.meta.url)
- * expressions. Turbopack eagerly resolves those directories as JavaScript
- * modules before runtime options exist.
- *
- * This starter always copies the sidecars into /public/viro, so make the
- * renderer's fallbacks match those public URLs. Exact-match guards make this a
- * no-op as soon as an upstream release changes the implementation.
+ * Turbopack resolves new URL(directory, import.meta.url) at build time.
+ * Viro 1.4 now assigns the directory to a local variable. Point just those
+ * two defaults at the public copies, preserving explicit application URLs.
+ * Rename a new file to avoid mutating the Bun cache through a hard link.
  */
-async function patchRuntimeAssetFallbacks() {
-  const patches = [
-    {
-      file: join(rendererRoot, 'dist/loader.js'),
-      from: 'new URL("../wasm/", import.meta.url).href',
-      to: '"/viro/wasm/"',
-    },
-    {
-      file: join(rendererRoot, 'dist/slamLoader.js'),
-      from: 'new URL("../slam/", import.meta.url).href',
-      to: '"/viro/slam/"',
-    },
-  ];
-
-  for (const patch of patches) {
-    try {
-      const source = await readFile(patch.file, 'utf8');
-      if (!source.includes(patch.from)) continue;
-      await writeFile(patch.file, source.replaceAll(patch.from, patch.to));
-    } catch {
-      // A future renderer layout can move these files. CI will expose the
-      // unsupported package shape instead of silently rewriting unknown code.
-    }
+for (const [file, folder] of [['loader.js', 'wasm'], ['slamLoader.js', 'slam']]) {
+  const path = join(rendererRoot, 'dist', file);
+  const source = await readFile(path, 'utf8');
+  const absolute = JSON.stringify('/viro/' + folder + '/');
+  const directory = JSON.stringify('../' + folder + '/');
+  const next = source
+    .replace('new URL(' + directory + ', import.meta.url).href', absolute)
+    .replace('const dir = ' + directory + ';\n    const href = new URL(dir, import.meta.url).href;', 'const href = ' + absolute + ';');
+  if (!next.includes(absolute)) throw new Error('Unrecognized Viro asset loader: ' + path);
+  if (next !== source) {
+    const temporary = path + '.nycmon-' + process.pid;
+    await writeFile(temporary, next);
+    await rename(temporary, path);
   }
 }
 
-await patchRuntimeAssetFallbacks();
-
 /**
- * The mikevocalz/viro fork vendors a newer WASM build under web/renderer/ (see
- * its build.json for the virocore commit and CI run). It exports what the
- * fork's JS feature-detects and npm 1.0.1 lacks: drag, pinch, scroll and the
- * reticle switch. Its glue and .data match 1.0.1, so the npm package's JS
- * wrapper loads it unchanged; it is copied over the npm wasm/ files.
+ * Keep the fork's JS glue, WASM and data together, as its native bridge
+ * expects the reticle switch and gesture exports from this build.
  */
 const VENDORED_RENDERER_FILES = [
   'viro-web.js',

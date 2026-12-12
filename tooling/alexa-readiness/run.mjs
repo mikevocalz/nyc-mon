@@ -54,7 +54,17 @@ for (const [index, stage] of stages.entries()) {
   let evidence = result.status === 0 && !result.error ? { status: 'PASSED' }
     : { status: 'FAILED', reason: 'Command did not complete successfully; see its per-run log.' };
   if (stage.json) {
-    try { evidence = testEvidence(JSON.parse(readFileSync(join(runDir, `${stage.id}.json`), 'utf8')), result.status, Boolean(result.error)); }
+    try {
+      const report = JSON.parse(readFileSync(join(runDir, `${stage.id}.json`), 'utf8'));
+      evidence = testEvidence(report, result.status, Boolean(result.error));
+      if (stage.id === 'judge-view-browser-contracts' && result.status !== 0) {
+        for (const suite of report.testResults ?? []) {
+          for (const test of suite.assertionResults ?? []) {
+            if (test.status === 'failed') console.error(test.fullName, test.failureMessages?.[0]?.slice(0, 800));
+          }
+        }
+      }
+    }
     catch { evidence = { status: 'FAILED', reason: 'A fresh machine-readable test report was not produced.' }; }
   }
   if (stage.artifact && !existsSync(join(root, stage.artifact))) {

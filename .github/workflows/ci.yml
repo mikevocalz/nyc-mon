@@ -5,6 +5,25 @@ on:
   pull_request:
 
 jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd apps/mobile expo install --check
+      - run: bun run --cwd apps/mobile viro:assert-fork
+      - run: bun run --cwd apps/mobile test
+      - run: bun run --cwd apps/mobile typecheck
+      - run: bun run --cwd apps/mobile expo prebuild --platform android --no-install
+      - run: bun run spatial:verify-android
+      - run: bun run spatial:verify-typegpu
   ci:
     runs-on: ubuntu-latest
     # main finishes in ~25 min; a hung task (PR #147: web build stuck 2h44m in turbo until cancelled) fails here
@@ -29,10 +48,6 @@ jobs:
       # packages/theme's scheme-scope test renders in headless Chromium.
       - run: bun run playwright install --with-deps chromium
       - run: bun run --filter @acme/core --filter @acme/content --filter web --filter @acme/ui --filter @acme/theme --filter @acme/mcp-server --filter @acme/web-sim --filter @acme/payload --filter @acme/app test
-      # android/ is generated (CNG); build it before checking the XR contract.
-      - run: bun run --cwd apps/mobile expo prebuild --platform android --no-install
-      - run: bun run spatial:verify-android
-      - run: bun run spatial:verify-typegpu
       - name: bun run turbo build typecheck lint
         timeout-minutes: 30
         run: bun run turbo build typecheck lint
