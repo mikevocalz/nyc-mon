@@ -520,10 +520,7 @@ const CW = 256, CH = 32, COLS = 8, RH = CH * 2;
 // (+1: the last cell is solid, the coverage the shop rooms sample in the shared lit material)
 const rows = Math.max(1, Math.ceil((signs.length + 1) / COLS));
 const AH = 1 << Math.ceil(Math.log2(rows * CH)), AW = CW * COLS;
-const pnpm = join(ROOT, '../../node_modules/.pnpm');
-const ckDir = readdirSync(pnpm).filter((d) => d.startsWith('canvaskit-wasm@')).sort().pop();
-if (!ckDir) throw new Error('canvaskit-wasm is not installed (node_modules/.pnpm)');
-const ckBin = join(pnpm, ckDir, 'node_modules/canvaskit-wasm/bin');
+const ckBin = join(ROOT, '../../node_modules/canvaskit-wasm/bin');
 const CK = await createRequire(import.meta.url)(join(ckBin, 'canvaskit.js'))({ locateFile: (f) => join(ckBin, f) });
 const fontFiles = readdirSync(FONTS).filter((f) => f.endsWith('.ttf'));
 const faces = new Map();

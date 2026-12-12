@@ -8,7 +8,7 @@
  * runtime once shot state is mirrored there.
  */
 import { BlendCurves, hardLookAt, type BlendDefinition, type CameraState } from '@pmndrs/klipp';
-import { KlippThree, writeCameraLens } from '@pmndrs/klipp/three';
+import { KlippThree, VirtualCameraThree, writeCameraLens } from '@pmndrs/klipp/three';
 import type { PerspectiveCamera } from 'three';
 
 export type ShotVec3 = readonly [number, number, number];
@@ -121,9 +121,11 @@ export interface KlippShotRig {
  */
 export function createKlippShotRig(camera: PerspectiveCamera): KlippShotRig {
   const klipp = new KlippThree(camera);
-  klipp.setDefaultBlend(SHOT_BLEND);
-  const explore = klipp.addCamera('explore', { priority: EXPLORE_PRIORITY, standbyUpdate: 'always' });
-  const shotCamera = klipp.addCamera('shot', { priority: SHOT_PRIORITY, active: false, standbyUpdate: 'never' });
+  klipp.defaultBlend = SHOT_BLEND;
+  const explore = new VirtualCameraThree('explore', { priority: EXPLORE_PRIORITY, standbyUpdate: 'always' });
+  const shotCamera = new VirtualCameraThree('shot', { priority: SHOT_PRIORITY, active: false, standbyUpdate: 'never' });
+  klipp.add(explore);
+  klipp.add(shotCamera);
 
   // Frame inputs, written by setChase/setShot and read by the pieces. `explore`'s
   // lens comes from the camera's captured state, not a constant.
@@ -209,7 +211,7 @@ export function createKlippShotRig(camera: PerspectiveCamera): KlippShotRig {
     setReducedMotion(reducedMotion) {
       if (reducedMotion === reduced) return;
       reduced = reducedMotion;
-      klipp.setDefaultBlend(reducedMotion ? CUT_BLEND : SHOT_BLEND);
+      klipp.defaultBlend = reducedMotion ? CUT_BLEND : SHOT_BLEND;
     },
     setSize(width, height) {
       klipp.setSize(width, height);

@@ -15,7 +15,7 @@ import { CONSOLE_LAYER, CONSOLE_ROOT, scopeSelector } from './console-scope.post
 
 const here = dirname(fileURLToPath(import.meta.url));
 // postcss is a dependency of @tailwindcss/postcss, not of this app.
-const postcss = createRequire(realpathSync(resolve(here, 'node_modules/@tailwindcss/postcss/package.json')))(
+const postcss = createRequire(realpathSync(resolve(here, '../../node_modules/@tailwindcss/postcss/package.json')))(
   'postcss',
 );
 
@@ -109,7 +109,7 @@ test('root text with no colour of its own takes the surface ink, after utilities
 
 test('a sheet other than src/console.css passes through unscoped', async () => {
   const css = ':root { --color-text: red; } h1 { margin: 0; }';
-  const { css: out } = await build(resolve(here, 'node_modules/@payloadcms/ui/dist/styles.css'), css);
+  const { css: out } = await build(resolve(here, '../../node_modules/@payloadcms/ui/dist/styles.css'), css);
   assert.equal(out, css);
 });
 

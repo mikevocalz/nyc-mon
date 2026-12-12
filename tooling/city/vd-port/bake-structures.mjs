@@ -35,7 +35,7 @@
 //
 // Run: VD_TOOLS=/path/to/tools node tooling/city/vd-port/bake-structures.mjs
 import { registerHooks, createRequire as createRequireNode } from 'node:module';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -83,9 +83,7 @@ const VK_FAR_RATIO = +(process.env.VK_FAR_RATIO ?? 0.1);
 const VK_NEAR_SLOPPY = +(process.env.VK_NEAR_SLOPPY ?? 0.015);
 const log = (s) => process.stderr.write(s + '\n');
 
-const pnpm = join(REPO, 'node_modules/.pnpm');
-const meshoptDir = readdirSync(pnpm).find((d) => d.startsWith('meshoptimizer@'));
-const { MeshoptSimplifier } = await import(pathToFileURL(join(pnpm, meshoptDir, 'node_modules/meshoptimizer/meshopt_simplifier.js')).href);
+import { MeshoptSimplifier } from 'meshoptimizer';
 await MeshoptSimplifier.ready;
 const { mergeGeometries, mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
 

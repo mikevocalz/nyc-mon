@@ -10,11 +10,11 @@ mkdirSync(output, { recursive: true });
 const runDir = mkdtempSync(join(output, 'run-'));
 const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim() !== '';
-const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'TEMP', 'PNPM_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'PLAYWRIGHT_BROWSERS_PATH', 'npm_config_cache']
+const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'TEMP', 'BUN_INSTALL', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'PLAYWRIGHT_BROWSERS_PATH', 'npm_config_cache']
   .filter((key) => process.env[key] !== undefined).map((key) => [key, process.env[key]]));
 Object.assign(env, { CI: 'true', NO_COLOR: '1', EXPO_NO_TELEMETRY: '1', AWS_EC2_METADATA_DISABLED: 'true' });
-const test = (id, pkg, files) => ({ id, cwd: join(root, 'packages', pkg), command: 'pnpm',
-  args: ['exec', 'vitest', 'run', ...files, '--reporter=json', `--outputFile=${join(runDir, `${id}.json`)}`], json: true });
+const test = (id, pkg, files) => ({ id, cwd: join(root, 'packages', pkg), command: 'bun',
+  args: ['run', 'vitest', 'run', ...files, '--reporter=json', `--outputFile=${join(runDir, `${id}.json`)}`], json: true });
 const stages = [
   { id: 'evidence-contract', command: process.execPath, args: ['--test', 'tooling/alexa-readiness/report.test.mjs'] },
   test('mcp-contracts', 'mcp-server', ['src/__tests__']),
@@ -23,8 +23,8 @@ const stages = [
   test('environment-contract-fixtures', 'payload', ['src/__tests__/readinessEnvironment.test.ts']),
   test('judge-view-browser-contracts', 'mcp-server', ['src/ui/ui.test.ts', 'src/ui/ui.boot.test.ts']),
   { id: 'agent-skill-format', command: 'agentskills', args: ['validate', 'skills/nyc-mon-companion'] },
-  { id: 'alexa-types', command: 'pnpm', args: ['--workspace-concurrency=1', '--filter', '@acme/mcp-server', '--filter', '@acme/web-sim', '--filter', '@acme/payload', 'typecheck'] },
-  { id: 'simulator-production-build', command: 'pnpm', args: ['--filter', '@acme/web-sim', 'build'],
+  { id: 'alexa-types', command: 'bun', args: ['run', '--sequential', '--filter', '@acme/mcp-server', '--filter', '@acme/web-sim', '--filter', '@acme/payload', 'typecheck'] },
+  { id: 'simulator-production-build', command: 'bun', args: ['run', '--filter', '@acme/web-sim', 'build'],
     artifact: 'packages/web-sim/dist/index.html' },
 ];
 const bootstrap = process.env.READINESS_BOOTSTRAP_STATUS;
@@ -45,7 +45,7 @@ for (const [index, stage] of stages.entries()) {
   if (stage.artifact) rmSync(join(root, stage.artifact), { force: true });
   const started = Date.now();
   // Dependencies are installed once by bootstrap; checks must not reinstall or prune them.
-  const args = stage.command === 'pnpm' ? ['--config.verify-deps-before-run=false', ...stage.args] : stage.args;
+  const args = stage.args;
   const result = spawnSync(stage.command, args, {
     cwd: stage.cwd ?? root, env,
     encoding: 'utf8', timeout: 12 * 60_000, maxBuffer: 32 * 1024 * 1024,
@@ -54,7 +54,18 @@ for (const [index, stage] of stages.entries()) {
   let evidence = result.status === 0 && !result.error ? { status: 'PASSED' }
     : { status: 'FAILED', reason: 'Command did not complete successfully; see its per-run log.' };
   if (stage.json) {
-    try { evidence = testEvidence(JSON.parse(readFileSync(join(runDir, `${stage.id}.json`), 'utf8')), result.status, Boolean(result.error)); }
+    try {
+      const report = JSON.parse(readFileSync(join(runDir, `${stage.id}.json`), 'utf8'));
+      evidence = testEvidence(report, result.status, Boolean(result.error));
+      if (stage.id === 'judge-view-browser-contracts' && result.status !== 0) {
+        for (const suite of report.testResults ?? []) {
+          if (suite.status === 'failed' && suite.message) console.error(suite.message.slice(0, 800));
+          for (const test of suite.assertionResults ?? []) {
+            if (test.status === 'failed') console.error(test.fullName, test.failureMessages?.[0]?.slice(0, 800));
+          }
+        }
+      }
+    }
     catch { evidence = { status: 'FAILED', reason: 'A fresh machine-readable test report was not produced.' }; }
   }
   if (stage.artifact && !existsSync(join(root, stage.artifact))) {

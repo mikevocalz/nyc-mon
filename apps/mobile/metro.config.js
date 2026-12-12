@@ -27,13 +27,10 @@ config.resolver.assetExts = Array.from(
 
 /**
  * Solito must resolve the same React Navigation instance Expo Router mounts.
- * Keep Expo's resolver as the final fallback so SDK 58's package exports,
+ * Keep Expo's resolver as the final fallback so SDK 59's package exports,
  * tsconfig aliases, web/server conditions and monorepo resolution stay intact.
  *
- * pnpm installs are isolated (each package lives under node_modules/.pnpm and
- * is symlinked into the workspace that declares it), so expo-router is never
- * at <root>/node_modules/expo-router. Resolve it from this app instead of
- * assuming a hoisted layout.
+ * Resolve Expo Router from this workspace even when hoisted.
  */
 const expoRouterDir = path.dirname(
   require.resolve("expo-router/package.json", { paths: [__dirname] }),

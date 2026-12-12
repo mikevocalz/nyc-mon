@@ -31,8 +31,8 @@ const NEAR_Q = 128;
 const LITE_ERR_M = +(process.env.VD_LITE_ERR ?? 0.1);
 const LITE_HERO_ERR_M = +(process.env.VD_LITE_HERO_ERR ?? 0.02);
 
-const meshoptPath = process.env.VD_MESHOPT ?? '/Users/mikevocalz/nyc-mon/node_modules/.pnpm/meshoptimizer@1.1.1/node_modules/meshoptimizer/index.js';
-const sharpPath = process.env.VD_SHARP ?? '/Users/mikevocalz/nyc-mon/node_modules/.pnpm/sharp@0.35.5_@types+node@26.6.5/node_modules/sharp/dist/index.mjs';
+const meshoptPath = process.env.VD_MESHOPT ?? 'meshoptimizer';
+const sharpPath = process.env.VD_SHARP ?? 'sharp';
 
 // shared/geo.js and packages/core/world/transform.ts, as world/vd-port/transform.ts
 const DEG = Math.PI / 180, R_M = 6_371_008.8, LAT0 = 40.7831, LON0 = -73.9712;

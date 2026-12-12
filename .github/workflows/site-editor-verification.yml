@@ -82,26 +82,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Generate enabled-editor types and admin map
         run: |
-          pnpm --filter admin-vite payload:types
-          pnpm --filter admin-vite payload:importmap
+          bun run --filter admin-vite payload:types
+          bun run --filter admin-vite payload:importmap
       - name: Typecheck touched applications
-        run: pnpm --filter @acme/content --filter @acme/payload --filter @acme/ui --filter web --filter admin-vite typecheck
+        run: bun run --filter @acme/content --filter @acme/payload --filter @acme/ui --filter web --filter admin-vite typecheck
       - name: Unit and contract tests
         run: |
           node --experimental-strip-types --test packages/content/site-content/*.node-test.ts packages/payload/src/admin/console/caller-identity.node-test.ts
-          pnpm --filter @acme/payload test
+          bun run --filter @acme/payload test
       - name: Build admin and website
         run: |
-          pnpm --filter admin-vite build
-          pnpm --filter web build
+          bun run --filter admin-vite build
+          bun run --filter web build
       - name: Save generated outputs and changes
         if: always()
         run: |

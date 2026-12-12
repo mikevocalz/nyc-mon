@@ -5,6 +5,25 @@ on:
   pull_request:
 
 jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd apps/mobile expo install --check
+      - run: bun run --cwd apps/mobile viro:assert-fork
+      - run: bun run --cwd apps/mobile test
+      - run: bun run --cwd apps/mobile typecheck
+      - run: bun run --cwd apps/mobile expo prebuild --platform android --no-install
+      - run: bun run spatial:verify-android
+      - run: bun run spatial:verify-typegpu
   ci:
     runs-on: ubuntu-latest
     # main finishes in ~25 min; a hung task (PR #147: web build stuck 2h44m in turbo until cancelled) fails here
@@ -17,24 +36,21 @@ jobs:
           if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -v '\.example$'; then
             echo '::error::.env files must never be committed'; exit 1
           fi
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - uses: actions/setup-node@v4
         with:
           # Single source of truth for the Node floor (RN 0.87 requires >= 22.13.0).
           # Bump .nvmrc and the root package.json "engines" together.
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       # packages/theme's scheme-scope test renders in headless Chromium.
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm --filter @acme/core --filter @acme/content --filter web --filter @acme/ui --filter @acme/theme --filter @acme/mcp-server --filter @acme/web-sim --filter @acme/payload --filter @acme/app test
-      # android/ is generated (CNG); build it before checking the XR contract.
-      - run: pnpm --filter mobile exec expo prebuild --platform android --no-install
-      - run: pnpm spatial:verify-android
-      - run: pnpm spatial:verify-typegpu
-      - name: pnpm turbo build typecheck lint
+      - run: bun run playwright install --with-deps chromium
+      - run: bun run --filter @acme/core --filter @acme/content --filter web --filter @acme/ui --filter @acme/theme --filter @acme/mcp-server --filter @acme/web-sim --filter @acme/payload --filter @acme/app test
+      - name: bun run turbo build typecheck lint
         timeout-minutes: 30
-        run: pnpm turbo build typecheck lint
+        run: bun run turbo build typecheck lint
       - name: Verify City atlas responsive layout
         timeout-minutes: 5
         run: |

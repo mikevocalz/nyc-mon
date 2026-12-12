@@ -141,10 +141,11 @@ export function mockBackend(): ModelBackend {
     async stream({ messages, tools }, onText) {
       const last = lastUserMessage(messages);
       const results = Array.isArray(last?.content)
-        ? last.content.filter((b): b is Anthropic.ToolResultBlockParam => b.type === 'tool_result')
+        ? last.content.filter((b) => b.type === 'tool_result')
         : [];
       if (results.length > 0) {
         const first = results[0];
+        if (first?.type !== 'tool_result') throw new Error('Expected tool result');
         const body = Array.isArray(first?.content)
           ? first.content.map((c) => (c.type === 'text' ? c.text : '')).join(' ')
           : String(first?.content ?? '');

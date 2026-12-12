@@ -13,7 +13,7 @@ type Arrange = (
   geometry: { width: number; height: number; window: { width: number; height: number }; fold?: Fold },
   options: { arrangement: 'split' | 'overlay'; axes: 'both'; primaryEdge?: 'leading' | 'trailing'; rtl?: boolean },
 ) => { primary: Frame; secondary: Frame | null };
-const url = new URL('../node_modules/react-native-arrangement-view/lib/module/arrange.js', import.meta.url);
+const url = new URL('./arrange.js', import.meta.resolve('react-native-arrangement-view'));
 const { arrange } = (await import(fileURLToPath(url))) as { arrange: Arrange };
 
 const run = (profile: Parameters<typeof lobbyPaneArrangement>[0], width: number, height: number, window: { width: number; height: number }, fold?: Fold, rtl = false) =>

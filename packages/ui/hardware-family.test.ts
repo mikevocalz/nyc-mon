@@ -68,3 +68,14 @@ test('a verified phone that later reports a hinge becomes a foldable', () => {
   assert.equal(retainHardwareFamily('phone', 'foldable'), 'foldable');
   assert.equal(retainHardwareFamily('phone', 'unknown'), 'phone');
 });
+
+test('Android cover capabilities do not require an active fold', () => {
+  const cold = { ...none, os: 'android', smallestScreenDp: 331 };
+  const capabilities = { isFoldable: true, isTablet: false, isHeadset: false };
+  const cover = detectHardwareFamily({ ...cold, capabilities });
+  assert.equal(cover, 'foldable');
+  assert.equal(retainHardwareFamily(cover, detectHardwareFamily(cold)), 'foldable');
+  assert.equal(detectHardwareFamily({ ...cold, capabilities: { ...capabilities, isFoldable: false } }), 'unknown');
+  assert.equal(detectHardwareFamily({ ...cold, capabilities: { ...capabilities, isHeadset: true } }), 'headset');
+  assert.equal(detectHardwareFamily({ ...cold, os: 'web', capabilities }), 'unknown');
+});

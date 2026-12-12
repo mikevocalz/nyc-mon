@@ -64,7 +64,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const requireFromApp = createRequire(import.meta.url);
 // pnpm installs isolated: a dependency of @acme/ui resolves only from @acme/ui.
 const requireFromUi = createRequire(requireFromApp.resolve('@acme/ui'));
-const rnwRoot = resolve(here, 'node_modules/react-native-web');
+const rnwRoot = dirname(requireFromApp.resolve('react-native-web/package.json'));
 // @legendapp/motion's entry is `export * from './lib/commonjs'`, which the
 // optimizer cannot enumerate, so named exports vanish. Its ESM build is static.
 const legendMotionEsm = resolve(

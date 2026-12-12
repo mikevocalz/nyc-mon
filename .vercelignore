@@ -6,7 +6,7 @@ node_modules
 **/.turbo
 **/.next
 **/dist
-# Keep each workspace package.json: the frozen install must match pnpm-lock.yaml importers.
+# Keep each workspace package.json: the frozen install must match bun.lock importers.
 apps/mobile/*
 !apps/mobile/package.json
 apps/storybook/*
@@ -17,6 +17,7 @@ apps/admin-vite/.vercel
 **/*.zip
 **/*.mp4
 tooling/*
+!tooling/build-kinetrell.mjs
 !tooling/copy-viro-web-assets.mjs
 !tooling/copy-skia-web-assets.mjs
 !tooling/copy-basis-assets.mjs

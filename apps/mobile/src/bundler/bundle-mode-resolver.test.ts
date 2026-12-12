@@ -1,16 +1,5 @@
-// Worklet render mode (EXPO_PUBLIC_WORKLET_RENDER=1) composes three resolvers
-// in metro.config.js: Expo's, worklets Bundle Mode's (react-native -> its
-// shim) and Uniwind's (react-native -> uniwind/components, outermost).
-//
-// Unpatched, the shim's `require('react-native')` went through Uniwind and
-// came back as uniwind/components, whose own react-native import is the shim:
-// a require cycle in which uniwind/components/native/Image read `Image` off a
-// half-initialised module and crashed at startup in copyComponentProperties
-// (docs/implementation/worklet-rendering.md, "Device result, 2026-10-16").
-// patches/react-native-worklets@0.13.0.patch (upstream PR
-// software-mansion/react-native-reanimated#10751) gives the shim its own
-// specifier that only Bundle Mode resolves. patches/metro@0.87.1.patch is the
-// worklets-documented fix for "Failed to get the SHA-1" on .worklets files.
+// Worklets 0.14 resolves generated files directly. Uniwind's own RN import
+// must reach native components without the old shim or a circular import.
 import assert from 'node:assert/strict';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -20,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const appRequire = createRequire(join(appRoot, 'package.json'));
-const REAL_RN = 'react-native-worklets/bundleMode/realReactNative';
 
 type Resolution = { type: string; filePath: string };
 type Context = { originModulePath: string; resolveRequest: (c: Context, name: string, platform: string) => Resolution };
@@ -56,23 +44,20 @@ function loadConfig(flag: string | undefined) {
 }
 
 const workletsRoot = dirname(realpathSync(appRequire.resolve('react-native-worklets/package.json')));
-const shimPath = join(workletsRoot, 'bundleMode', 'shims', 'reactNativeShim.js');
 const uniwindImage = join(dirname(realpathSync(appRequire.resolve('uniwind/package.json'))), 'src', 'components', 'native', 'Image.tsx');
 const reactNativeIndex = realpathSync(appRequire.resolve('react-native'));
 
-test('the Bundle Mode shim requires react-native through its own specifier', () => {
-  const shim = readFileSync(shimPath, 'utf8');
-  assert.match(shim, /require\('react-native-worklets\/bundleMode\/realReactNative'\)/);
-  assert.doesNotMatch(shim, /require\('react-native'\)/);
+test('worklet mode resolves generated worklets outside the startup file map', () => {
+  const { resolver } = loadConfig('1');
+  const result = resolver.resolveRequest({ originModulePath: join(appRoot, 'index.js'), resolveRequest: baseResolve },
+    'react-native-worklets/.worklets/123.js', 'android');
+  assert.equal(result.filePath, join(workletsRoot, '.worklets', '123.js'));
 });
 
-test('in worklet mode the shim reaches the real react-native, not uniwind/components', () => {
+test('in worklet mode Uniwind reaches react-native directly without a cycle', () => {
   const { resolver } = loadConfig('1');
   const resolve = (origin: string, name: string) => resolver.resolveRequest({ originModulePath: origin, resolveRequest: baseResolve }, name, 'android').filePath;
-  // Uniwind's own react-native import goes to the shim (Bundle Mode's resolver)...
-  assert.equal(resolve(uniwindImage, 'react-native'), shimPath);
-  // ...and the shim's import lands on react-native itself, which ends the chain.
-  assert.equal(resolve(shimPath, REAL_RN), reactNativeIndex);
+  assert.equal(resolve(uniwindImage, 'react-native'), reactNativeIndex);
   // App code still gets Uniwind's className-aware components.
   assert.match(resolve(join(appRoot, 'index.js'), 'react-native'), /uniwind\/src\/components\/index\.ts$/);
 });

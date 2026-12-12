@@ -63,7 +63,7 @@ const VITE_DEFAULT_EXTENSIONS = ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '
  *   (pnpm keeps it out of this package's reach).
  * @returns {Promise<import('vite').UserConfig>}
  */
-export async function withKitWeb(viteConfig, { appRoot, react }) {
+export async function withKitWeb(viteConfig, { react }) {
   // TypeGPU's 'use gpu' functions are compiled to WGSL by unplugin-typegpu
   // (Next and Expo run its Babel build). Resolved through @acme/ui, which
   // owns the GPU foundation.
@@ -71,7 +71,7 @@ export async function withKitWeb(viteConfig, { appRoot, react }) {
   // namespace nests the plugin factory one `default` deeper than ESM.
   const typegpuModule = await import(pathToFileURL(requireFromUi.resolve('unplugin-typegpu/vite')).href);
   const typegpu = typeof typegpuModule.default === 'function' ? typegpuModule.default : typegpuModule.default.default;
-  const rnw = resolve(appRoot, 'node_modules/react-native-web');
+  const rnw = dirname(requireFromUi.resolve('react-native-web/package.json'));
 
   const existingAlias = viteConfig.resolve?.alias;
   const aliasEntries = Array.isArray(existingAlias)

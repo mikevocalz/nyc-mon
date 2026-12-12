@@ -135,3 +135,7 @@ export function useReservedRegions(): readonly ReservedRegion[] {
   const regions = useSyncExternalStore(subscribe, snapshot, () => NONE);
   return override ?? regions;
 }
+
+export function androidCapabilities(): undefined {
+  return undefined;
+}

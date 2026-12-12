@@ -23,7 +23,7 @@ import {
   type HardwareFamily,
 } from './hardware-family';
 import { isHeadsetAndroid } from './headset';
-import { useReservedRegions } from './reserved-regions';
+import { androidCapabilities, useReservedRegions } from './reserved-regions';
 
 /**
  * A safe-area inset this wide is a system-reserved control column, not a
@@ -45,6 +45,7 @@ function evidence(divisionSeen: boolean, hardwareColumn: boolean): HardwareEvide
   const screen = Dimensions.get('screen');
   return {
     os: Platform.OS,
+    capabilities: androidCapabilities(),
     headset: isHeadsetAndroid(
       Platform.OS,
       Platform.constants as { Manufacturer?: string; Brand?: string } | undefined,
@@ -59,7 +60,7 @@ function evidence(divisionSeen: boolean, hardwareColumn: boolean): HardwareEvide
 /**
  * The process-wide family. Hardware does not change while the process runs,
  * so it lives outside any component and only ever strengthens: headset, iPad
- * and Android sw600 resolve on the first frame; a foldable resolves when the
+ * and Android sw600 resolve on the first frame; a foldable resolves on a positive capability probe or when the
  * ReservedRegions module first reports a hinge and stays resolved on the
  * cover screen afterwards.
  */
@@ -76,7 +77,7 @@ const familyStore = createStore<{ family: HardwareFamily }>(() => ({
  */
 export function useAdaptiveNavigationPlacement(): AdaptiveNavigationPlacement {
   const sizeClass = useWindowSizeClass();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const { left, right } = useSafeAreaInsets();
   const regions = useReservedRegions();
   const family = useStore(familyStore, (state) => state.family);
@@ -92,7 +93,7 @@ export function useAdaptiveNavigationPlacement(): AdaptiveNavigationPlacement {
     const known = familyStore.getState().family;
     const merged = retainHardwareFamily(known, next);
     if (merged !== known) familyStore.setState({ family: merged });
-  }, [divisionSeen, hardwareColumn, height]);
+  }, [divisionSeen, hardwareColumn, width, height]);
 
   return resolveAdaptiveNavigationPlacement({
     platform:

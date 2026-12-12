@@ -18,7 +18,7 @@
 //
 // The bake takes LOD1 (11k-24k triangles) and:
 //   1. decodes the meshopt views (meshoptimizer, a transitive dependency in
-//      node_modules/.pnpm) and dequantises with the LOD node transform;
+//      node_modules) and dequantises with the LOD node transform;
 //   2. transcodes each detail atlas with three's basis_transcoder.wasm to
 //      RGBA at the mip near 256 px, and samples it at every vertex UV, so the
 //      tyre, chrome, grille and plate colours become vertex colours (sRGB);
@@ -55,9 +55,9 @@
 //   for f in lincoln suv van taxinv200 mercedes charger mtaxd40; do
 //     curl -sSL -o tooling/city/.cache/vd-cars/$f.glb $B/$f.glb; done
 //   node tooling/city/bake-cars.mjs
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
@@ -71,16 +71,13 @@ const SAMPLE_WIDTH = 256;
 const PART = { BODY: 0, WINDOW: 1, TYRE: 2, ALLOY: 3, TRIM: 4, MIRROR: 5, SIGN: 6, FRONT: 7, REAR: 8 };
 const PAINT_BIT = 0x80;
 
-const pnpm = join(REPO, 'node_modules/.pnpm');
-const meshoptDir = readdirSync(pnpm).find((d) => d.startsWith('meshoptimizer@'));
-if (!meshoptDir) throw new Error('meshoptimizer not found under node_modules/.pnpm');
-const { MeshoptDecoder } = await import(pathToFileURL(join(pnpm, meshoptDir, 'node_modules/meshoptimizer/meshopt_decoder.mjs')).href);
+import { MeshoptDecoder } from 'meshoptimizer';
 await MeshoptDecoder.ready;
-const { MeshoptSimplifier } = await import(pathToFileURL(join(pnpm, meshoptDir, 'node_modules/meshoptimizer/meshopt_simplifier.js')).href);
+import { MeshoptSimplifier } from 'meshoptimizer';
 await MeshoptSimplifier.ready;
 
 // three ships the transcoder as a UMD script inside a "type": "module" package, so evaluate it as CommonJS by hand.
-const basisDir = join(REPO, 'packages/app/node_modules/three/examples/jsm/libs/basis');
+const basisDir = join(REPO, 'node_modules/three/examples/jsm/libs/basis');
 const basisModule = { exports: {} };
 vm.runInThisContext(`(function (module, exports, require, __filename, __dirname) {${readFileSync(join(basisDir, 'basis_transcoder.js'), 'utf8')}\n})`)(
   basisModule, basisModule.exports, createRequire(import.meta.url), join(basisDir, 'basis_transcoder.js'), basisDir,

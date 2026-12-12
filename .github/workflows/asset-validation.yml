@@ -22,12 +22,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       # Committed corpus: the four shipped hatch GLBs plus their upstream
       # Blender exports under packages/assets/eggs/*/source/.
       - name: Validate every committed GLB under packages/assets/eggs
@@ -44,6 +45,6 @@ jobs:
           # every other check still applies.
           ((${#plain[@]})) && node tooling/assets/validate-glb.mjs "${plain[@]}"
           ((${#tiered[@]})) && node tooling/assets/validate-glb.mjs --max-tris 500000 "${tiered[@]}"
-      # lod.mjs decodes through meshoptimizer — needs the pnpm install above.
+      # lod.mjs decodes through meshoptimizer — needs the bun install above.
       - name: LOD bake roundtrip test
         run: node --test tooling/assets/lod.test.mjs

@@ -33,7 +33,7 @@ await writeFile(
    process.stdout.write('ok');`,
 );
 await writeFile(join(dir, 'loader.mjs'), `
-  import ts from ${JSON.stringify(pathToFileURL(join(APP_DIR, 'node_modules/typescript/lib/typescript.js')).pathname)};
+  import ts from ${JSON.stringify(pathToFileURL(join(APP_DIR, '../../node_modules/typescript/lib/typescript.js')).pathname)};
   import { existsSync } from 'node:fs';
   import { readFile } from 'node:fs/promises';
   import { fileURLToPath, pathToFileURL } from 'node:url';

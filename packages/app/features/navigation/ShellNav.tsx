@@ -6,9 +6,12 @@
 // SOT: ./shell-destinations.ts · packages/ui/adaptive-navigation.ts (placement policy)
 // SOT-KEYWORDS: shell rail drawer bottom bar menu physical right rtl tablet foldable
 import { useEffect } from 'react';
-import { BackHandler, I18nManager } from 'react-native';
+import { BackHandler, I18nManager, useWindowDimensions } from 'react-native';
+import { useFoldLayouts } from '@acme/ui/adaptive-panes/parts';
+import { edgeSegment } from './edge-segment';
+import { HEADER_BAR_PT } from './header-metrics';
 import { create } from 'zustand';
-import { Pressable, Text, View } from '@acme/ui/tw';
+import { Pressable, ScrollView, Text, View } from '@acme/ui/tw';
 import { Bell, Calendar, Compass, Home, Layers, Menu, Navigation, Settings, ShieldCheck, Smartphone, User, X } from '@acme/ui/icons';
 import { haptics } from '@acme/ui/haptics';
 import { Avatar } from '@acme/ui';
@@ -143,9 +146,7 @@ export function ShellMenuButton() {
 export interface ShellRailProps {
   active: ShellDestinationName | null;
   onSelect: (name: ShellDestinationName) => void;
-  expanded?: boolean;
-  /** Bottom and right safe-area insets. The top is the header's. */
-  insets: { bottom: number; right: number };
+  insets: { top: number; bottom: number; right: number };
 }
 
 /**
@@ -154,18 +155,22 @@ export interface ShellRailProps {
  * RTL, so the row is reversed there to keep the inset spacer physically right.
  */
 export function ShellRail({ active, onSelect, insets }: ShellRailProps) {
-  // One width in every orientation and window size: the rail never widens.
-  const expanded = false;
-  const layout = 'rail';
+  const { width, height } = useWindowDimensions();
+  const folds = useFoldLayouts(0);
+  const top = insets.top + HEADER_BAR_PT;
+  const right = width - insets.right;
+  const segment = edgeSegment(folds, right - RAIL_WIDTH, right, top, height - insets.bottom);
   return (
     <View testID="shell-rail" className={`h-full bg-surface ${I18nManager.isRTL ? 'flex-row-reverse' : 'flex-row'}`}>
-      <View
-        style={{
-          width: expanded ? RAIL_EXPANDED_WIDTH : RAIL_WIDTH,
-          paddingTop: SHELL_SPACING.itemsBelowHeader,
-          paddingBottom: insets.bottom + SHELL_SPACING.menuFromBottom,
+      <ScrollView
+        style={{ width: RAIL_WIDTH, marginTop: segment.start - top, height: segment.height, flexGrow: 0 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: Math.min(SHELL_SPACING.itemsBelowHeader, Math.max(8, segment.height - 510)),
+          paddingBottom: SHELL_SPACING.menuFromBottom,
         }}
-        className={`h-full gap-2 border-l-2 border-border bg-surface ${expanded ? 'items-stretch px-3' : 'items-center px-1.5'}`}
+        className="border-l-2 border-border bg-surface"
+        contentContainerClassName="items-center gap-2 px-1.5"
       >
         {SHELL_DESTINATIONS.map((d) => (
           <ShellNavItem
@@ -174,7 +179,7 @@ export function ShellRail({ active, onSelect, insets }: ShellRailProps) {
             label={d.label}
             raised={d.raised}
             focused={active === d.name}
-            layout={layout}
+            layout="rail"
             onPress={() => onSelect(d.name)}
           />
         ))}
@@ -183,7 +188,7 @@ export function ShellRail({ active, onSelect, insets }: ShellRailProps) {
           <ShellAvatar onPress={() => onSelect('caller')} />
         </View>
         <ShellMenuButton />
-      </View>
+      </ScrollView>
       <View style={{ width: insets.right }} />
     </View>
   );
@@ -228,16 +233,30 @@ export function ShellDrawer({ insets, active, onSelect }: ShellDrawerProps) {
     return () => sub.remove();
   }, [open, setOpen]);
 
+  const { width, height } = useWindowDimensions();
+  const folds = useFoldLayouts(0);
+  const left = insets.left;
+  const right = Math.min(width, DRAWER_WIDTH + left, ...folds
+    .filter((f) => f.separating && f.orientation === 'vertical' && f.x > left && f.y < height && f.y + f.height > 0)
+    .map((f) => f.x));
+  const segment = edgeSegment(folds, left, right, insets.top, height - insets.bottom);
   if (!open) return null;
   return (
     <View className="absolute inset-0" style={{ zIndex: 50 }}>
       <Pressable aria-label="Close menu" onPress={() => setOpen(false)} className="absolute inset-0 bg-ink-950/60" />
-      <View
+      <ScrollView
         role={'menu' as never}
         testID="shell-drawer"
-        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: DRAWER_WIDTH + insets.left, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16, paddingLeft: insets.left }}
-        className="gap-1 border-r-2 border-accent bg-surface"
+        style={{
+          position: 'absolute', top: segment.start, height: segment.height, maxHeight: '100%', width: right, maxWidth: '100%',
+          ...(I18nManager.isRTL ? { end: 0, paddingEnd: left } : { start: 0, paddingStart: left }),
+        }}
+        className="border-r-2 border-accent bg-surface"
+        contentContainerClassName="gap-1 py-4"
       >
+        <Pressable role="button" aria-label="Close menu" onPress={() => setOpen(false)} className="mx-3 h-12 w-12 items-center justify-center self-end">
+          <X size={24} className="text-text" />
+        </Pressable>
         <View className="mx-3 mb-4 flex-row items-center gap-3 border-b-2 border-border pb-4">
           <Avatar name={name} />
           <Text numberOfLines={1} className="flex-1 text-lg font-bold text-text">{name}</Text>
@@ -264,7 +283,7 @@ export function ShellDrawer({ insets, active, onSelect }: ShellDrawerProps) {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }

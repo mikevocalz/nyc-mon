@@ -32,23 +32,17 @@
 //   node tooling/assets/lod.mjs <input.glb> [--out <dir>] [--tiers near,mid,far]
 //       [--ratios 1.0,0.25,0.05] [--manifest <path>]
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { parseGlb } from './validate-glb.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
 
-// meshoptimizer is a transitive dependency — resolve it the way bake-cars.mjs
-// does instead of pinning an absolute .pnpm path.
-const pnpm = join(REPO, 'node_modules/.pnpm');
-const meshoptDir = readdirSync(pnpm).find((d) => d.startsWith('meshoptimizer@'));
-if (!meshoptDir) throw new Error('meshoptimizer not found under node_modules/.pnpm — run pnpm install');
-const meshoptBase = join(pnpm, meshoptDir, 'node_modules/meshoptimizer');
-const { MeshoptDecoder } = await import(pathToFileURL(join(meshoptBase, 'meshopt_decoder.mjs')).href);
+import { MeshoptDecoder } from 'meshoptimizer';
 await MeshoptDecoder.ready;
-const { MeshoptSimplifier } = await import(pathToFileURL(join(meshoptBase, 'meshopt_simplifier.js')).href);
+import { MeshoptSimplifier } from 'meshoptimizer';
 await MeshoptSimplifier.ready;
 
 const CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };

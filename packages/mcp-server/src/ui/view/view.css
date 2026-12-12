@@ -5,11 +5,16 @@
  * from packages/assets/fonts (inlined by the build) instead of the TTFs,
  * which would add about 300 KB of base64 for the same glyphs.
  */
-@import 'tailwindcss' important;
+@import 'tailwindcss' source(none) important;
 @import '@acme/theme/theme.css';
 
-@source '../../../../ui';
-@source '../../../../app/features/companion';
+/* These are self-contained MCP documents. Scan their kit components and
+ * style maps, keeping unrelated stories, games and editor styles out of
+ * each inline payload. Companion imports supply models and copy only. */
+@source '../../../../ui/{Badge,Button,Button.styles,Heading,Image,StatusRow,Text,tw,primitives,district,type-scale,control-look,surface-look}.{ts,tsx}';
+@source '../../../../ui/{care,neon,text-effects}';
+@source '../../../../ui/backgrounds/{GridFloor,LazyScene}*.{ts,tsx}';
+@source '../../../../ui/three/mon/*.tsx';
 @source '.';
 
 @font-face {

@@ -1,7 +1,7 @@
 /**
  * Builds the Mon views into single self-contained HTML files (MCP Apps: one
  * `text/html;profile=mcp-app` document per ui:// resource, no external URLs).
- * Run: `pnpm --filter @acme/mcp-server build:ui`.
+ * Run: `bun run --filter @acme/mcp-server build:ui`.
  *
  * The Vite config is Storybook's own: apps/storybook/.storybook/main.ts
  * `viteFinal`, imported and called unmodified (react-native-web aliases,
@@ -31,8 +31,9 @@ const storybookDir = join(repoRoot, 'apps', 'storybook');
 const viewDir = join(here, 'view');
 export const UI_DIST = join(pkgRoot, 'dist', 'ui');
 
-/** 400×500 covers the room's art slot at the Echo Show zoom (about 260 base px × 1.667). */
-const BABY_WIDTH = 400;
+// The four fallback portraits are inlined in both documents. Keep the
+// source art intact and supply ~1.3x the 260px base slot for the sandbox.
+const BABY_WIDTH = 336;
 
 /**
  * Downsizes packages/assets/creatures/*.webp before singlefile inlines them.
@@ -90,8 +91,7 @@ async function buildView(view: UiViewId): Promise<string> {
     mode: 'production',
     plugins: [],
     css: { postcss: storybookDir },
-    // The repo-root tsconfig extends `expo/tsconfig.base`, which pnpm does not
-    // hoist to the root, so the transform reads this package's tsconfig instead.
+    // Use the MCP package's compiler settings independent of hoisting.
     tsconfig: join(pkgRoot, 'tsconfig.json'),
     define: {
       __ENTRY__: JSON.stringify(view === 'mon-room' ? 'room' : 'card'),
@@ -104,6 +104,8 @@ async function buildView(view: UiViewId): Promise<string> {
       outDir,
       emptyOutDir: true,
       reportCompressedSize: false,
+      // Embedded Chromium supports native optional chaining and async functions.
+      target: 'es2022',
     },
   };
   const config = await storybookConfig(base);
