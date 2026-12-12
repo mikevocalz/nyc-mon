@@ -180,7 +180,7 @@ pins = { ...pins, files };
 writeFileSync(PINS, `${JSON.stringify(pins, null, 2)}\n`);
 
 // ---------------------------------------------------------------- 3. transcode and resample
-const basisDir = join(REPO, 'packages/app/node_modules/three/examples/jsm/libs/basis');
+const basisDir = join(REPO, 'node_modules/three/examples/jsm/libs/basis');
 const basisModule = { exports: {} };
 vm.runInThisContext(`(function (module, exports, require, __filename, __dirname) {${readFileSync(join(basisDir, 'basis_transcoder.js'), 'utf8')}\n})`)(
   basisModule, basisModule.exports, createRequire(import.meta.url), join(basisDir, 'basis_transcoder.js'), basisDir,

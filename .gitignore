@@ -50,3 +50,6 @@ __pycache__/
 
 # Local agent credentials (never commit).
 /.argent/secrets.env
+
+.kinetrell-*/
+apps/*/public/viro/wasm/Roboto-*.ttf

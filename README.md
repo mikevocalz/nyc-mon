@@ -5,8 +5,8 @@
 <h3 align="center">Every block has a legend.</h3>
 
 <p align="center">
-  <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo&logoColor=white">
-  <img alt="React Native 0.88 RC" src="https://img.shields.io/badge/React_Native-0.88_RC-20232a?logo=react&logoColor=61dafb">
+  <img alt="Expo SDK 59" src="https://img.shields.io/badge/Expo_SDK-59-000020?logo=expo&logoColor=white">
+  <img alt="React Native 0.89" src="https://img.shields.io/badge/React_Native-0.89-20232a?logo=react&logoColor=61dafb">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
   <img alt="Payload 4 canary" src="https://img.shields.io/badge/Payload-4_canary-000000?logo=payloadcms&logoColor=white">
   <img alt="three.js WebGPU" src="https://img.shields.io/badge/three.js-WebGPU-049ef4?logo=threedotjs&logoColor=white">
@@ -43,30 +43,30 @@ The Alexa+ add-on is an MCP server (`packages/mcp-server`), an Agent Skill (`ski
 
 ## Getting started
 
-You need Node `>=24.15.0 <26` and pnpm 12 (the root `package.json` pins `pnpm@12.8.1`).
+You need Node `>=24.15.0 <26` and Bun 1.4.5 (the root `package.json` pins `bun@1.4.5`).
 
 ```sh
-pnpm install
+bun install
 cp .env.example .env
 ```
 
 `.env.example` lists every variable with no values. Only `apps/admin-vite` reads the database and auth secrets (`DATABASE_URL`, `PAYLOAD_SECRET`, `BETTER_AUTH_*`). The web site and Storybook run without them. Keep real values in `.env.local`, which git ignores.
 
 ```sh
-pnpm dev                            # every app through Turborepo
-pnpm --filter mobile ios            # or: android, android:quest
-pnpm --filter web dev               # product site
-pnpm --filter admin-vite dev        # Payload admin on http://localhost:5174/admin
-pnpm --filter storybook dev         # NYC-Tron on http://localhost:6006
+bun run dev                            # every app through Turborepo
+bun run --filter mobile ios            # or: android, android:quest
+bun run --filter web dev               # product site
+bun run --filter admin-vite dev        # Payload admin on http://localhost:5174/admin
+bun run --filter @acme/storybook dev         # NYC-Tron on http://localhost:6006
 
-pnpm test                           # Vitest in core, content, Storybook; node:test in mobile
-pnpm typecheck
-pnpm lint
+bun run test                           # Vitest in core, content, Storybook; node:test in mobile
+bun run typecheck
+bun run lint
 ```
 
 `postinstall` copies the Viro WASM sidecars and CanvasKit into the apps' public folders. The build expects those pinned local copies, so keep the scripts pointed at them instead of a CDN.
 
-New code starts from the generators: `pnpm gen domain <name>`, `pnpm gen feature <name>`, `pnpm gen component <Name>`.
+New code starts from the generators: `bun run gen domain <name>`, `bun run gen feature <name>`, `bun run gen component <Name>`.
 
 ## How it renders
 
@@ -78,7 +78,7 @@ New code starts from the generators: `pnpm gen domain <name>`, `pnpm gen feature
 
 ## Conventions
 
-- Each dependency version lives once, in the `catalog:` block of `pnpm-workspace.yaml`.
+- Each dependency version lives once, in the `catalog:` block of `package.json`.
 - Screens and routes stay thin. Reusable UI goes in `packages/ui`, with a story, before a screen uses it.
 - Raw DOM and native styling stay behind the `@acme/ui` boundary, and ESLint enforces it.
 - Skia handles procedural 2D graphics, not layout. Viro owns XR world geometry.

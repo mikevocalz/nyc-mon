@@ -28,16 +28,17 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web build
+      - run: bun install --frozen-lockfile
+      - run: bun run --filter web build
       - name: Snapshot the running build
         run: |
-          pnpm --filter web start -p 3600 &
+          bun run --filter web start -p 3600 &
           for i in $(seq 1 60); do curl -sf "http://localhost:3600$NEXT_BASE_PATH" > /dev/null && break; sleep 1; done
           BASE=http://localhost:3600 BASE_PATH="$NEXT_BASE_PATH" DIST=apps/web/.next-pages OUT=pages-out node tooling/pages-snapshot.mjs
       - name: Publish to the gh-pages branch

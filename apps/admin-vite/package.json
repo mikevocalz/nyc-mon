@@ -4,17 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local node_modules/vite/bin/vite.js dev",
+    "dev": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local ../../node_modules/vite/bin/vite.js dev",
     "build": "vite build",
-    "preview": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local node_modules/vite/bin/vite.js preview",
+    "preview": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local ../../node_modules/vite/bin/vite.js preview",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test console-scope.test.mjs editor-theme.test.mjs",
-    "payload": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local node_modules/payload/bin.js",
-    "payload:importmap": "pnpm payload generate:importmap",
-    "payload:types": "pnpm payload generate:types",
-    "payload:migrate": "pnpm payload migrate",
-    "payload:migrate:create": "pnpm payload migrate:create"
+    "payload": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local ../../node_modules/payload/bin.js",
+    "payload:importmap": "bun run payload generate:importmap",
+    "payload:types": "bun run payload generate:types",
+    "payload:migrate": "bun run payload migrate",
+    "payload:migrate:create": "bun run payload migrate:create"
   },
   "dependencies": {
     "@acme/payload": "workspace:*",

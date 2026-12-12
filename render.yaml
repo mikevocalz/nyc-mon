@@ -14,8 +14,8 @@ services:
     plan: 0.5c-512mb
     autoDeployTrigger: off
     healthCheckPath: /healthz
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @acme/mcp-server build:ui
-    startCommand: pnpm --filter @acme/mcp-server exec node src/main.ts
+    buildCommand: npm exec --yes --package=bun@1.4.5 -- bun install --frozen-lockfile && npm exec --yes --package=bun@1.4.5 -- bun run --cwd packages/mcp-server build:ui
+    startCommand: cd packages/mcp-server && node src/main.ts
     envVars:
       - key: NODE_ENV
         value: production
@@ -53,9 +53,9 @@ services:
     plan: 0.5c-512mb
     autoDeployTrigger: off
     healthCheckPath: /healthz
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @acme/web-sim build
+    buildCommand: npm exec --yes --package=bun@1.4.5 -- bun install --frozen-lockfile && npm exec --yes --package=bun@1.4.5 -- bun run --cwd packages/web-sim build
     # Use the .mjs launcher: it enables Node 24's TS transform for this runtime.
-    startCommand: pnpm --filter @acme/web-sim exec node server/nvidia-main.mjs
+    startCommand: cd packages/web-sim && node server/nvidia-main.mjs
     envVars:
       - key: NODE_ENV
         value: production

@@ -18,7 +18,7 @@ const pkgDir = 'app/src/main/java/com/nycmon/app';
 if (!existsSync(join(android, 'settings.gradle'))) {
   console.error(
     '[spatial:verify-android] apps/mobile/android does not exist. It is generated: run\n' +
-      '  pnpm --filter mobile exec expo prebuild --platform android --no-install\n' +
+      '  bun run --cwd apps/mobile expo prebuild --platform android --no-install\n' +
       'first.',
   );
   process.exit(1);
@@ -31,7 +31,7 @@ const read = (relative) => readFileSync(join(android, relative), 'utf8');
 // only when the fork is installed.
 const viroPkg = JSON.parse(
   readFileSync(
-    join(root, 'apps/mobile/node_modules/@reactvision/react-viro/package.json'),
+    join(root, 'node_modules/@reactvision/react-viro/package.json'),
     'utf8',
   ),
 );
