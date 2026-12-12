@@ -10,6 +10,7 @@ import * as migration_20261029_120000_mon_babble_seed from './20261029_120000_mo
 import * as migration_20261029_234150_schema_rels_sync from './20261029_234150_schema_rels_sync';
 import * as migration_20261030_030536_website_editor from './20261030_030536_website_editor';
 import * as migration_20261030_164327_mon_art from './20261030_164327_mon_art';
+import * as migration_20261212_165640_public_row_ids from './20261212_165640_public_row_ids';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261030_164327_mon_art.up,
     down: migration_20261030_164327_mon_art.down,
-    name: '20261030_164327_mon_art'
+    name: '20261030_164327_mon_art',
+  },
+  {
+    up: migration_20261212_165640_public_row_ids.up,
+    down: migration_20261212_165640_public_row_ids.down,
+    name: '20261212_165640_public_row_ids'
   },
 ];
