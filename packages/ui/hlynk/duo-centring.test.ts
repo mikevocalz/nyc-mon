@@ -18,7 +18,7 @@ interface Arrange {
 // The installed library's own compiled policy (lib/module/arrange.js, 0.4.0).
 // Imported by file path: its exports map does not expose the file, and Node
 // does not strip types under node_modules.
-const arrangeUrl = new URL('../node_modules/react-native-arrangement-view/lib/module/arrange.js', import.meta.url);
+const arrangeUrl = new URL('./arrange.js', import.meta.resolve('react-native-arrangement-view'));
 const { arrange } = (await import(fileURLToPath(arrangeUrl))) as { arrange: Arrange };
 
 const W = 1080;

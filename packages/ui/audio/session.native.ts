@@ -1,4 +1,4 @@
-import { AudioManager, type SessionOptions } from 'react-native-audio-api';
+import { AudioManager, type SystemOptions } from 'react-native-audio-api';
 import { devWarn } from './dev-warn.ts';
 import { createSessionLeases, type SessionCategory } from './session-lease.ts';
 
@@ -8,14 +8,14 @@ import { createSessionLeases, type SessionCategory } from './session-lease.ts';
  * (AudioSessionManager.mm `init`), which plays through the Ring/Silent switch;
  * a lease switches to `ambient`, which the switch silences. If the session is
  * already active the library reconfigures it in place
- * (`setAudioSessionOptions` -> `configureAudioSession`), so taking the lease
+ * (`setSystemOptions` -> `configureAudioSession`), so taking the lease
  * BEFORE the lazy `new AudioContext()` means even the first sound on a muted
  * phone starts silent. Android has no silent switch; the call is harmless
  * there and media volume decides.
  */
-const OPTIONS: Readonly<Record<SessionCategory, SessionOptions>> = {
-  ambient: { iosCategory: 'ambient', iosMode: 'default', iosOptions: [] },
-  playback: { iosCategory: 'playback', iosMode: 'default', iosOptions: [] },
+const OPTIONS: Readonly<Record<SessionCategory, SystemOptions>> = {
+  ambient: { ios: { category: 'ambient', mode: 'default', options: [] } },
+  playback: { ios: { category: 'playback', mode: 'default', options: [] } },
 };
 
 /** Covers JS timer vs audio clock drift and the release tail after a sound's last sample. */
@@ -24,7 +24,7 @@ const RESTORE_MARGIN_MS = 300;
 const leases = createSessionLeases({
   apply(category) {
     try {
-      AudioManager.setAudioSessionOptions(OPTIONS[category]);
+      AudioManager.setSystemOptions(OPTIONS[category]);
     } catch (error) {
       devWarn(`audio session: could not set ${category}`, error);
       throw error;

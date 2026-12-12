@@ -2,7 +2,7 @@
 //
 // Apple: the local ReservedRegions module is an Expo Modules 2 Swift module and
 // remains reachable through Expo's native-module compatibility lookup.
-// Android: SDK 58's Modules 2 runtime exposes the @ExpoModule object through
+// Android: SDK 59's Modules 2 runtime exposes the @ExpoModule object through
 // globalThis.expoV2.modules, so this file intentionally does NOT route Android
 // through the legacy ModuleDefinition bridge.
 //
@@ -31,6 +31,7 @@ interface NativeSubscription {
 }
 
 interface ReservedRegionsNative {
+  deviceCapabilities?(): AndroidCapabilities;
   query(): Promise<ReservedRegion[]>;
   addListener?(
     eventName: 'changed',
@@ -54,6 +55,22 @@ function nativeModule(): ReservedRegionsNative | null {
   return modulesV2?.modules?.ReservedRegions ?? legacyNative;
 }
 
+interface AndroidCapabilities {
+  isFoldable: boolean;
+  isHeadset: boolean;
+  isTablet: boolean;
+}
+
+// A cold start on a folded cover may not report a FoldingFeature.
+export function androidCapabilities(): AndroidCapabilities | undefined {
+  if (Platform.OS !== 'android') return undefined;
+  try {
+    return nativeModule()?.deviceCapabilities?.();
+  } catch {
+    return undefined;
+  }
+}
+
 export function useReservedRegions(): readonly ReservedRegion[] {
   const override = useReservedRegionsOverride();
   const { width, height } = useWindowDimensions();
@@ -70,10 +87,11 @@ export function useReservedRegions(): readonly ReservedRegion[] {
       if (live) setRegions(next);
     };
 
+    let eventSeen = false;
     // Snapshot first: iOS has no reserved-region change event, and on Android
     // this also rebinds the WindowInfoTracker Flow after Activity replacement.
-    void native.query().then(accept).catch(() => {
-      if (live) setRegions(NONE);
+    void native.query().then((snapshot) => { if (!eventSeen) accept(snapshot); }).catch(() => {
+      if (live && !eventSeen) setRegions(NONE);
     });
 
     // Modules 2 event observation hooks start native Flow collection only while
@@ -82,7 +100,7 @@ export function useReservedRegions(): readonly ReservedRegion[] {
     // signal there exactly as before.
     const subscription =
       Platform.OS === 'android'
-        ? native.addListener?.('changed', accept)
+        ? native.addListener?.('changed', (next) => { eventSeen = true; accept(next); })
         : undefined;
 
     return () => {

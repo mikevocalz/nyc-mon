@@ -18,6 +18,7 @@ export interface HardwareEvidence {
   os: string;
   /** Quest/PICO, from `isHeadsetAndroid`. */
   headset: boolean;
+  capabilities?: { isFoldable: boolean; isTablet: boolean; isHeadset: boolean };
   /** iOS `Platform.isPad`. */
   isPad: boolean;
   /**
@@ -38,9 +39,10 @@ export const ANDROID_TABLET_SMALLEST_SCREEN_DP = 600;
 export function detectHardwareFamily(evidence: HardwareEvidence): HardwareFamily {
   const { os } = evidence;
   if (os !== 'ios' && os !== 'android') return 'unknown';
-  if (evidence.headset) return 'headset';
-  if (evidence.divisionSeen || evidence.hardwareColumn) return 'foldable';
-  if (os === 'ios' && evidence.isPad) return 'tablet';
+  const hardware = os === 'android' ? evidence.capabilities : undefined;
+  if (hardware?.isHeadset || evidence.headset) return 'headset';
+  if (hardware?.isFoldable || evidence.divisionSeen || evidence.hardwareColumn) return 'foldable';
+  if (hardware?.isTablet || (os === 'ios' && evidence.isPad)) return 'tablet';
   if (
     os === 'android' &&
     evidence.smallestScreenDp !== null &&

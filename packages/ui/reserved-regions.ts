@@ -1,5 +1,6 @@
 // TS resolution anchor — bundlers load the .native/.web forks.
 export {
+  androidCapabilities,
   useReservedRegions,
   type FoldOcclusionType,
   type FoldOrientation,

@@ -40,14 +40,14 @@ const hasMetaVrGlassesTargeting =
     'metaVrGlassesCompatible',
   );
 
-const expoPeers = String(pkg.peerDependencies?.expo ?? '');
-const rnPeers = String(pkg.peerDependencies?.['react-native'] ?? '');
-const sdk58PeerLane =
-  expoPeers.includes('<59') &&
-  rnPeers.includes('<0.89');
-
+// Verify both the application runtime and the specific fork. Peer support
+// for the native ABI still needs to be proven by device builds.
+const expoVersion = require('expo/package.json').version;
+const rnVersion = require('react-native/package.json').version;
 const forkCompatible =
-  sdk58PeerLane &&
+  expoVersion.startsWith('59.') &&
+  rnVersion.startsWith('0.89.') &&
+  pkg.version === '3.0.2-moyo.1' &&
   hasPico &&
   hasMetaHorizonRuntime &&
   hasRivePanel &&
@@ -58,26 +58,11 @@ const forkCompatible =
 
 if (!forkCompatible) {
   console.error(`
-[Viro] Native/headset development requires the mikevocalz SDK-58 fork.
-
-Resolved package:
-  ${packageJsonPath}
-Resolved version:
-  ${pkg.version ?? 'unknown'}
-
-The pnpm-workspace.yaml catalog pins @reactvision/react-viro to
-github:mikevocalz/viro at a commit on main. Something resolved a different
-copy (an override, a stale install, or the public npm package), and that copy
-lacks the capabilities below. The public package is NOT accepted for Expo
-SDK 58 native/headset builds.
-
-Restore the catalog pin and its matching allowBuilds entry, then:
-
-  pnpm install
+[Viro] Expected Expo 59 / RN 0.89 with the vendored NYC-MON fork.
+Resolved Expo ${expoVersion}, React Native ${rnVersion}, Viro ${pkg.version} at ${packageJsonPath}.
+Restore the root package.json catalog pin and run bun install --frozen-lockfile.
 
 Required fork capabilities:
-  Expo <59 peer lane
-  React Native <0.89 peer lane
   PICO platform detection
   generalized Meta Horizon runtime detection
   Meta VR Glasses Store targeting
@@ -89,6 +74,7 @@ Required fork capabilities:
   process.exit(1);
 }
 
+console.warn('[Viro] SDK 59 is outside the vendor peer range. Verify native builds on target hardware.');
 console.log(
-  `[Viro] Native fork verified: ${pkg.version} (${packageJsonPath})`,
+  `[Viro] Fork capabilities verified: ${pkg.version} (${packageJsonPath})`,
 );

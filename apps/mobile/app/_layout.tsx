@@ -20,6 +20,7 @@ import { cleanRootStack, type StackLike } from "@acme/app/features/onboarding/ro
 import { hydrateSync, startConnectivity } from "@acme/app/features/system/sync.store.ts";
 import { useSyncSession } from "@acme/app/features/system/sync-session.ts";
 import { RootShell } from "@acme/app/features/navigation/RootShell.tsx";
+import { SpatialShell } from "../components/SpatialShell";
 import { AppHeader } from "../components/AppHeader";
 import { semantic } from "@acme/theme";
 import { setThemePreference } from "@acme/theme/switch";
@@ -140,7 +141,7 @@ export default function RootLayout() {
               */}
               {/* One shell (header, rail, tab bar, drawer) around every route
                   group, so rotation and group changes never mount a second rail. */}
-              <RootShell header={(back) => <AppHeader back={back} />}>
+              <RootShell Layout={SpatialShell} header={(back) => <AppHeader back={back} />}>
                 <Stack screenOptions={{ headerShown: false, animation: "none" }}>
                   <Stack.Screen name="(home)" dangerouslySingular />
                   <Stack.Screen name="(drawer)" dangerouslySingular options={{ gestureEnabled: !inGame, fullScreenGestureEnabled: !inGame }} />

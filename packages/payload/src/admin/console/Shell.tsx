@@ -1,6 +1,6 @@
 'use client';
 import { type ReactNode, useEffect } from 'react';
-import { useAuth, useConfig, usePathname, useRouter, useTheme } from '@payloadcms/ui';
+import { useAuth, useConfig, usePathname, useRouter, useRootTheme } from '@payloadcms/ui';
 import { BottomSheet, BrandWordmark, TabBar, Toaster, type TabBarTab } from '@acme/ui/admin';
 import { Aside, Button, Heading, Link, List, ListItem, Main, Nav, Page, Text } from '@acme/ui/html';
 import { View } from '@acme/ui/tw';
@@ -179,7 +179,7 @@ export function ConsoleShell({ section, heading, children }: { section: NavSecti
 export function ConsoleEditorNav() {
   const pathname = usePathname() ?? '';
   const appearance = useShellStore((state) => state.appearance);
-  const { autoMode, setTheme, theme } = useTheme();
+  const { autoMode, setTheme, theme } = useRootTheme();
   useEffect(() => {
     const wanted = appearance === 'night' ? 'dark' : appearance === 'daylit' ? 'light' : 'auto';
     if (wanted === 'auto' ? !autoMode : autoMode || theme !== wanted) setTheme(wanted);
