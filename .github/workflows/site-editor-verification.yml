@@ -4,6 +4,8 @@ on:
     branches: [feat/payload-site-editor]
   pull_request:
     paths:
+      - 'package.json'
+      - 'bun.lock'
       - 'apps/web/**'
       - 'apps/admin-vite/**'
       - 'packages/payload/**'
@@ -89,6 +91,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: bun install --frozen-lockfile
+      - name: Read published pages against the migrated PostgreSQL schema
+        env:
+          SITE_EDITOR_TEST_CONFIRM: disposable
+        run: node --import tsx tooling/site-editor/check-published.mjs
       - name: Generate enabled-editor types and admin map
         run: |
           bun run --filter admin-vite payload:types
