@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd ../.. && bun install --frozen-lockfile",
-  "buildCommand": "cd ../.. && ([ -z \"$DATABASE_URL\" ] || bun run --filter @acme/payload migrate) && bun run turbo build --filter=admin-vite...",
+  "buildCommand": "cd ../.. && bun run turbo build --filter=admin-vite... && ([ -z \"$DATABASE_URL\" ] || bun run --filter @acme/payload migrate)",
   "framework": null
 }
