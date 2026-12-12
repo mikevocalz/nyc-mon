@@ -31,8 +31,9 @@ const storybookDir = join(repoRoot, 'apps', 'storybook');
 const viewDir = join(here, 'view');
 export const UI_DIST = join(pkgRoot, 'dist', 'ui');
 
-/** 400×500 covers the room's art slot at the Echo Show zoom (about 260 base px × 1.667). */
-const BABY_WIDTH = 400;
+// The four fallback portraits are inlined in both documents. Keep the
+// source art intact and supply ~1.3x the 260px base slot for the sandbox.
+const BABY_WIDTH = 336;
 
 /**
  * Downsizes packages/assets/creatures/*.webp before singlefile inlines them.
