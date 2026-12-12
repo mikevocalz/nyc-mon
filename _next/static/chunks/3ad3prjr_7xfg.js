@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,978852,a=>{"use strict";let b=a.r(798388);a.s(["VD_LITE_ASSETS",0,{},"VD_NEAR_ASSETS",0,{},"VD_SHELL_ASSET",0,b])},798388,a=>{a.q("/nyc-mon/_next/static/media/shell.16ow4qaeemhzz.bin")}]);
