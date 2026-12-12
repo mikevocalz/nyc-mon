@@ -6,11 +6,10 @@ import react from '@vitejs/plugin-react';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// pnpm installs isolated, so a dependency of @acme/ui is only reachable from
-// @acme/ui itself. Resolve through its manifest instead of guessing a
-// hoisted ../../node_modules path.
+// Resolve the kit's dependencies through its manifest, including hoisted installs.
 const uiManifest = resolve(here, '../../../packages/ui/package.json');
 const requireFromUi = createRequire(uiManifest);
+const rnw = dirname(requireFromUi.resolve('react-native-web/package.json'));
 // @legendapp/motion's package entry is `export * from './lib/commonjs'`,
 // which the optimizer cannot enumerate, so named exports such as
 // AnimatePresence disappear. Its ESM build exports them statically.
@@ -116,11 +115,11 @@ const config: StorybookConfig = {
         // to the Storybook workspace's concrete installation.
         {
           find: /^react-native-web\/(.*)$/,
-          replacement: `${resolve(here, '../node_modules/react-native-web')}/$1`,
+          replacement: `${rnw}/$1`,
         },
         {
           find: /^react-native-web$/,
-          replacement: resolve(here, '../node_modules/react-native-web/dist/index.js'),
+          replacement: resolve(rnw, 'dist/index.js'),
         },
         // react-native-svg's resolveAssetUri imports
         // `@react-native/assets-registry/registry`, which React Native 0.88
@@ -129,7 +128,7 @@ const config: StorybookConfig = {
         // (registerAsset / getAssetByID); point at it like the RNW aliases above.
         {
           find: /^@react-native\/assets-registry\/registry$/,
-          replacement: resolve(here, '../node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
+          replacement: resolve(rnw, 'dist/modules/AssetRegistry/index.js'),
         },
         // react-native-skia 3.6's Platform.web requires `react-native/asset-registry`,
         // falling back to `react-native/Libraries/Image/AssetRegistry`. On RN 0.88 both
@@ -137,7 +136,7 @@ const config: StorybookConfig = {
         // (mcp-server's UI build failed on it). Same registry, web copy.
         {
           find: /^react-native\/(asset-registry|Libraries\/Image\/AssetRegistry)$/,
-          replacement: resolve(here, '../node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
+          replacement: resolve(rnw, 'dist/modules/AssetRegistry/index.js'),
         },
         // react-native-svg 15.16 statically reaches an Android-only TurboModule
         // (lazy require behind Platform.OS === 'android'); give web a no-op.
@@ -148,7 +147,7 @@ const config: StorybookConfig = {
         { find: /^@legendapp\/motion$/, replacement: legendMotionEsm },
         {
           find: /^react-native$/,
-          replacement: resolve(here, '../node_modules/react-native-web/dist/index.js'),
+          replacement: resolve(rnw, 'dist/index.js'),
         },
         ...aliasEntries.filter(
           (entry) => entry.find !== 'react-native' && entry.find !== 'react-native-web',

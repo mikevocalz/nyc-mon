@@ -59,6 +59,7 @@ for (const [index, stage] of stages.entries()) {
       evidence = testEvidence(report, result.status, Boolean(result.error));
       if (stage.id === 'judge-view-browser-contracts' && result.status !== 0) {
         for (const suite of report.testResults ?? []) {
+          if (suite.status === 'failed' && suite.message) console.error(suite.message.slice(0, 800));
           for (const test of suite.assertionResults ?? []) {
             if (test.status === 'failed') console.error(test.fullName, test.failureMessages?.[0]?.slice(0, 800));
           }
